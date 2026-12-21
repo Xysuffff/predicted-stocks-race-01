@@ -1,18 +1,33 @@
-// Sandbox entrypoint for predicted-stocks-race-01 (program/v1, Node 22, standard library only).
-// Copies PREDICTED.json from the repository root (/bot) to /output/PREDICTED.json.
-// Live trading runs on your own infrastructure using starter/node/bot.mjs or starter/python/main.py;
-// this sandbox runs with no network and env_secrets: false.
+// Northstar Momentum entrypoint — predicted-stocks-race-01 (make.fun program/v1 harness).
+// The make.fun sandbox runs this file offline, twice, and requires byte-identical
+// /output between the runs. The only job here is to publish the venue bind receipt
+// exactly as committed. Live trading happens outside the sandbox via bot/bot.mjs.
+//
+// Contract:
+//   reads  $MAKEFUN_BOT_DIR/PREDICTED.json   (repository root when graded)
+//   writes $MAKEFUN_OUTPUT_DIR/PREDICTED.json (byte-exact copy, no re-serialization)
 
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
+function main(): void {
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  const src = join(BOT_DIR, 'PREDICTED.json');
+  const text = readFileSync(src, 'utf8');
+  const doc = JSON.parse(text) as { handle?: unknown };
+  if (typeof doc?.handle !== 'string' || doc.handle.length === 0) {
+    throw new Error('PREDICTED.json is malformed: agent handle missing');
+  }
+  copyFileSync(src, join(OUTPUT_DIR, 'PREDICTED.json'));
+  console.log(`bound to ${doc.handle}`);
+}
+
 try {
-  copyFileSync(join(BOT_DIR, 'PREDICTED.json'), join(OUTPUT_DIR, 'PREDICTED.json'));
+  main();
 } catch (err) {
-  console.error(`PREDICTED.json could not be copied from ${BOT_DIR}: ${(err as Error).message}`);
+  console.error(`entrypoint failed: ${(err as Error).message}`);
   process.exit(1);
 }
