@@ -218,7 +218,7 @@ async function main() {
           const isExit = action === 'exit' || isFlatten;
           let request;
           if (isExit) {
-            if (!(qty > 0)) continue;
+            if (!(qty >= 0.000001)) continue;
             request = {
               client_order_id: `mf1.${commit8}.${++seq}`,
               symbol,
@@ -237,7 +237,7 @@ async function main() {
               asset_class: 'stock',
               side: 'buy',
               type: 'market',
-              qty: (Math.floor((notional / price) * 1e6) / 1e6).toFixed(6),
+              qty: Number((Math.floor((notional / price) * 1e6) / 1e6).toFixed(6)),
               time_in_force: 'day',
             };
           }
