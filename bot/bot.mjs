@@ -188,7 +188,7 @@ async function main() {
           }
           const { z, slope } = metrics;
           const pos = positions.get(symbol) ?? { qty: 0, mark: null };
-          const qty = pos.qty > 0 ? pos.qty : 0;
+          const qty = pos.qty >= 0.000001 ? pos.qty : 0;
           const info = entryInfo.get(symbol);
           const entryPrice = info?.entryPrice ?? pos.mark ?? price;
           const pnlPct = qty > 0 ? (price - entryPrice) / entryPrice : 0;
