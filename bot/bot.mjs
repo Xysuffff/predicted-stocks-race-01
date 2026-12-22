@@ -237,7 +237,7 @@ async function main() {
               asset_class: 'stock',
               side: 'buy',
               type: 'market',
-              qty: Number((Math.floor((notional / price) * 1e6) / 1e6).toFixed(6)),
+              qty: (Math.floor((notional / price) * 1e6) / 1e6).toFixed(6),
               time_in_force: 'day',
             };
           }
